@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARE Mise en service</title>
+<meta name="theme-color" content="#2C3A6F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ARE-MES">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  html,body{margin:0;height:100%;background:#2C3A6F;overflow:hidden}
+  body{padding-top:env(safe-area-inset-top);box-sizing:border-box}
+  iframe{display:block;border:0;width:100%;height:100%;background:#F3F4F8}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#2C3A6F;color:#D6E68F;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:opacity .3s}
+  #splash img.p{width:104px;height:104px;border-radius:24px}
+  #splash .t{display:flex;flex-direction:column;align-items:center;line-height:1.1;color:#fff}
+  #splash .t b{font-size:40px;letter-spacing:.06em}
+  #splash .t span{font-size:22px;font-weight:600;color:#D6E68F}
+  #splash .by{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px}
+  #splash .by span{color:rgba(255,255,255,.8);font-style:italic;font-size:17px}
+  #splash .by img{height:60px;width:auto}
+  #splash .s{font-size:14px;text-align:center;padding:0 24px;line-height:1.45}
+  #splash a{color:#fff;font-weight:700}
+  .bar{width:28px;height:28px;border:3px solid #46558A;border-top-color:#D6E68F;border-radius:50%;animation:r 1s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="splash"><img class="p" src="icon-192.png" alt=""><div class="t"><b>ARE</b><span>Mise en service</span></div><div class="bar" role="status" aria-label="Chargement"></div><div class="s" id="hint"></div><div class="by"><span>by</span><img src="archenergie.svg" alt="Archenergie Renouvelable"></div></div>
+<script src="config.js"></script>
+<script>
+(function () {
+  var url = window.ARE_APP_URL || '';
+  var splash = document.getElementById('splash'), hint = document.getElementById('hint');
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
+    hint.innerHTML = 'Adresse de l’application non configurée : renseigne-la dans le fichier config.js.';
+    splash.querySelector('.bar').style.display = 'none';
+    return;
+  }
+  var f = document.createElement('iframe');
+  f.src = url;
+  f.title = 'ARE Mise en service';
+  f.allow = 'camera; clipboard-write';
+  f.onload = function () { splash.style.opacity = '0'; setTimeout(function () { splash.style.display = 'none'; }, 300); };
+  document.body.appendChild(f);
+  // Si l'appli ne s'affiche pas (réseau lent ou blocage), on propose de l'ouvrir directement.
+  setTimeout(function () {
+    if (splash.style.display !== 'none') hint.innerHTML = 'Ça prend du temps… <a href="' + url + '">Ouvrir directement l’application</a>';
+  }, 12000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
